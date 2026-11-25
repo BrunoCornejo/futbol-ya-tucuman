@@ -1,62 +1,94 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { createClient } from '@supabase/supabase-js'
+
+const supabase = import.meta.env.VITE_SUPABASE_URL 
+  ? createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY) 
+  : null
 
 export default function App(){
   const [form,setForm]=useState({zona:"",lugar:"",hora:"",falta:"1", whatsapp:""})
-  const [partidos,setPartidos]=useState([
-    {id:1, zona:"Yerba Buena", lugar:"La Usina", hora:"22:00", falta:"1", whatsapp:"3811234567"},
-    {id:2, zona:"Centro", lugar:"Complejo Ledesma", hora:"21:00", falta:"2", whatsapp:"3817654321"}
-  ])
+  const [partidos,setPartidos]=useState([])
 
-  const publicar=()=>{
-    if(!form.lugar||!form.hora||!form.whatsapp) return alert("Completa cancha, hora y WhatsApp")
-    setPartidos([{id:Date.now(), ...form}, ...partidos])
+  const cargar = async()=>{
+    if(!supabase){
+      setPartidos([
+        {id:1, zona:"Yerba Buena", lugar:"La Usina", hora:"22:00", falta:"1", whatsapp:"3811234567"},
+        {id:2, zona:"Centro", lugar:"Complejo Ledesma", hora:"21:00", falta:"2", whatsapp:"3817654321"}
+      ])
+      return
+    }
+    const {data} = await supabase.from('partidos').select('*').order('id',{ascending:false})
+    if(data) setPartidos(data)
+  }
+  useEffect(()=>{cargar()},[])
+
+  const publicar= async()=>{
+    if(!form.lugar||!form.hora) return alert("Falta cancha y hora")
+    if(!form.whatsapp) return alert("Falta tu WhatsApp")
+    if(supabase){
+      await supabase.from('partidos').insert([form])
+    }else{
+      setPartidos([{id:Date.now(), ...form}, ...partidos])
+    }
     setForm({zona:"",lugar:"",hora:"",falta:"1", whatsapp:""})
-    alert("¡Publicado! Ahora todos en Tucuman lo ven")
+    alert("¡Publicado!")
+    cargar()
   }
 
   const irAJugar=(p)=>{
-    alert(`¡Te anotaste en ${p.lugar} a las ${p.hora}hs!`)
-    window.open(`https://wa.me/54${p.whatsapp}?text=Hola! Me sumo a tu partido en ${p.lugar} a las ${p.hora}hs. Vi tu publicacion en JUGUEMOS YA`, '_blank')
+    alert(`¡Listo! Te sumaste a ${p.lugar} a las ${p.hora}hs`)
+    window.open(`https://wa.me/54${p.whatsapp}?text=Me sumo a ${p.lugar} ${p.hora}hs - JUGUEMOS YA`, '_blank')
   }
 
-  const bajarme=(id)=>{
-    if(confirm("¿Seguro te queres bajar del partido?")){
-      setPartidos(partidos.filter(p=>p.id!==id))
-      alert("Te bajaste del partido")
-    }
+  const bajarme= async(id)=>{
+    if(!confirm("¿Te querés bajar?")) return
+    if(supabase) await supabase.from('partidos').delete().eq('id',id)
+    alert("Te bajaste")
+    cargar()
   }
 
   return(
-    <div style={{maxWidth:480, margin:'0 auto', padding:20, fontFamily:'sans-serif', background:'#f8fafc', minHeight:'100vh'}}>
-      <h1 style={{fontWeight:900, fontSize:22}}>JUGUEMOS YA - TUCUMAN</h1>
-      <p style={{color:'#64748b'}}>Conectá jugadores que les falta uno</p>
-      
-      <div style={{display:'grid', gap:10, background:'white', padding:16, borderRadius:16, marginTop:15, boxShadow:'0 1px 3px rgba(0,0,0,0.1)'}}>
-        <input placeholder="Zona Ej: Yerba Buena" value={form.zona} onChange={e=>setForm({...form,zona:e.target.value})} style={{padding:12, borderRadius:10, border:'1px solid #ddd'}}/>
-        <input placeholder="Cancha Ej: La Usina" value={form.lugar} onChange={e=>setForm({...form,lugar:e.target.value})} style={{padding:12, borderRadius:10, border:'1px solid #ddd'}}/>
-        <input type="time" value={form.hora} onChange={e=>setForm({...form,hora:e.target.value})} style={{padding:12, borderRadius:10, border:'1px solid #ddd'}}/>
-        <select value={form.falta} onChange={e=>setForm({...form,falta:e.target.value})} style={{padding:12, borderRadius:10}}>
-          <option value="1">Falta 1 jugador</option>
-          <option value="2">Faltan 2</option>
-          <option value="3">Faltan 3</option>
-        </select>
-        <input placeholder="Tu WhatsApp 381..." value={form.whatsapp} onChange={e=>setForm({...form,whatsapp:e.target.value})} style={{padding:12, borderRadius:10, border:'1px solid #ddd'}}/>
-        <button onClick={publicar} style={{padding:14, background:'#0f172a', color:'white', borderRadius:12, fontWeight:700, border:'none', cursor:'pointer'}}>Publicar</button>
-      </div>
+    <div className="bg-[#fafafa] min-h-screen flex justify-center">
+      <div className="w-full max-w-[480px] bg-white min-h-screen p-7">
+        <h1 className="font-black text-[24px] text-[#1e293b]">JUGUEMOS YA - TUCUMAN</h1>
+        <p className="text-[#64748b] text-[14px] mt-1">Conectá jugadores que les falta uno</p>
+        
+        <div className="mt-7 grid gap-3">
+          <input className="w-full border border-slate-200 rounded-xl px-4 py-3.5 text-[14px] placeholder:text-slate-400 outline-none" placeholder="Zona Ej: Yerba Buena" value={form.zona} onChange={e=>setForm({...form,zona:e.target.value})}/>
+          <input className="w-full border border-slate-200 rounded-xl px-4 py-3.5 text-[14px] placeholder:text-slate-400 outline-none" placeholder="Cancha Ej: La Usina" value={form.lugar} onChange={e=>setForm({...form,lugar:e.target.value})}/>
+          <input className="w-full border border-slate-200 rounded-xl px-4 py-3.5 text-[14px] outline-none" type="time" value={form.hora} onChange={e=>setForm({...form,hora:e.target.value})}/>
+          <select className="w-full border border-slate-200 rounded-xl px-4 py-3.5 text-[14px] bg-white" value={form.falta} onChange={e=>setForm({...form,falta:e.target.value})}>
+            <option value="1">Falta 1 jugador</option>
+            <option value="2">Faltan 2</option>
+            <option value="3">Faltan 3</option>
+            <option value="4">Faltan 4</option>
+            <option value="5">Faltan 5</option>
+            <option value="6">Faltan 6</option>
+            <option value="7">Faltan 7</option>
+            <option value="8">Faltan 8</option>
+            <option value="9">Faltan 9</option>
+          </select>
+          <input className="w-full border border-slate-200 rounded-xl px-4 py-3.5 text-[14px] placeholder:text-slate-400 outline-none" placeholder="Tu WhatsApp 381..." value={form.whatsapp} onChange={e=>setForm({...form,whatsapp:e.target.value})}/>
+          <button onClick={publicar} className="w-full bg-[#1e3a8a] hover:bg-[#1e2f6a] text-white py-3.5 rounded-xl font-bold text-[15px] mt-2">Publicar</button>
+        </div>
 
-      <div style={{marginTop:20}}>
-        <h3>Partidos de hoy:</h3>
-        {partidos.map(p=>(
-          <div key={p.id} style={{background:'white', padding:14, borderRadius:12, marginBottom:12, boxShadow:'0 1px 2px rgba(0,0,0,0.05)'}}>
-            <div style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
-              <div><b>{p.lugar}</b><br/><small style={{color:'#64748b'}}>{p.zona} - {p.hora}hs - Faltan {p.falta} - WA: {p.whatsapp}</small></div>
+        <div className="mt-10">
+          <p className="text-[14px] text-slate-600 mb-4">Partidos de hoy</p>
+          {partidos.map(p=>(
+            <div key={p.id} className="flex justify-between items-start py-4 border-b border-slate-100">
+              <div>
+                <p className="font-bold text-[14px] text-slate-800">{p.lugar}</p>
+                <p className="text-[12px] text-slate-500 mt-0.5">{p.zona} - {p.hora}hs - Faltan {p.falta}</p>
+                <div className="flex gap-2 mt-2">
+                  <button onClick={()=>irAJugar(p)} className="text-[11px] font-bold text-emerald-600">Ir a jugar</button>
+                  <span className="text-slate-300">|</span>
+                  <button onClick={()=>bajarme(p.id)} className="text-[11px] font-bold text-red-500">Bajarme</button>
+                </div>
+              </div>
+              <button onClick={()=>irAJugar(p)} className="bg-[#5eead4] text-white text-[12px] font-bold px-3.5 py-1.5 rounded-lg">WhatsApp</button>
             </div>
-            <div style={{display:'flex', gap:8, marginTop:10}}>
-              <button onClick={()=>irAJugar(p)} style={{flex:1, background:'#22c55e', color:'white', border:'none', padding:'10px', borderRadius:8, fontWeight:700, cursor:'pointer'}}>Ir a jugar</button>
-              <button onClick={()=>bajarme(p.id)} style={{flex:1, background:'#fee2e2', color:'#dc2626', border:'none', padding:'10px', borderRadius:8, fontWeight:700, cursor:'pointer'}}>Bajarme</button>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   )
