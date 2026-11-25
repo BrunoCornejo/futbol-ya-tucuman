@@ -1,56 +1,109 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
-export default function App() {
+function App() {
+  const [form, setForm] = useState({
+    zona: "",
+    lugar: "",
+    hora: "",
+    falta: "1",
+    whatsapp: ""
+  })
   const [partidos, setPartidos] = useState([])
-  const [yoAnotado, setYoAnotado] = useState([])
-  const [show, setShow] = useState(false)
-  const [filtro, setFiltro] = useState('Todos')
-  const [form, setForm] = useState({ cancha: '', direccion: '', tipo: 'F5', genero: 'Mixto', hora: '', wa: '', falta: '1' })
-
-  const handleVoy = (id) => {
-    const voy = yoAnotado.includes(id)
-    if(voy){ setYoAnotado(yoAnotado.filter(x=>x!==id)); setPartidos(partidos.map(p=>p.id===id ? {...p, anotados: p.anotados-1} : p)) }
-    else { setYoAnotado([...yoAnotado, id]); setPartidos(partidos.map(p=>p.id===id ? {...p, anotados: p.anotados+1} : p)) }
-  }
 
   const publicar = () => {
-    if(!form.cancha || !form.direccion || !form.hora || !form.wa) return
-    const nuevo = { id: Date.now(), cancha: form.cancha, direccion: form.direccion, tipo: form.tipo, genero: form.genero, hora: form.hora, wa: form.wa, falta: form.falta, anotados: 0 }
-    setPartidos([nuevo, ...partidos]); setShow(false)
+    if (!form.zona || !form.lugar || !form.hora) {
+      alert("Completá zona, lugar y hora")
+      return
+    }
+    const nuevo = { id: Date.now(), ...form }
+    setPartidos([nuevo, ...partidos])
+    setForm({ zona: "", lugar: "", hora: "", falta: "1", whatsapp: "" })
+    alert("¡Partido publicado!")
   }
 
-  const filtrados = partidos.filter(p => filtro==='Todos' || p.tipo===filtro || p.genero===filtro)
-
   return (
-    <div style={{minHeight:'100vh',background:'#080a14',color:'white',padding:'20px'}}>
-      <style>{`.header{position:sticky;top:0;background:rgba(8,10,20,0.9);padding:10px}.grid{display:grid;gap:12px;margin-top:20px}.card{background:#1a1d2e;padding:15px;border-radius:12px}.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center}.modal>div{background:#1e2238;padding:20px;border-radius:15px;width:90%;max-width:350px;display:flex;flex-direction:column;gap:10px} input,select{padding:10px;border-radius:8px;border:none}`}</style>
-      
-      <header className="header"><div className="logo">FUTBOL<span>-YA</span></div></header>
-      <div className="hero"><h1>¿TE FALTA<br/><span>UNO?</span></h1><p>Publicá tu partido y conseguí jugadores en Tucumán</p><button onClick={()=>setShow(true)} style={{padding:'12px 20px',background:'#22c55e',border:'none',borderRadius:'10px',color:'white',fontWeight:'bold',cursor:'pointer',marginTop:'10px'}}>+ Publicar Partido</button></div>
-      <div className="filtros">{['Todos','F5','F7','Mixto'].map(f=>(<button key={f} onClick={()=>setFiltro(f)} style={{margin:'5px',padding:'8px 12px',borderRadius:'8px',background:filtro===f?'#22c55e':'#222',color:'white',border:'none'}}>{f}</button>))}</div>
-      <div className="grid">{filtrados.map(p=>{ const voy=yoAnotado.includes(p.id); return (<div key={p.id} className="card"><b>{p.cancha}</b> - {p.direccion}<br/>{p.tipo} {p.genero} - {p.hora}hs<br/>Falta: {p.falta} - Anotados: {p.anotados}<br/><button onClick={()=>handleVoy(p.id)} style={{marginTop:'8px',padding:'8px',background:voy?'#ef4444':'#22c55e',border:'none',borderRadius:'8px',color:'white'}}>{voy?'Salir':'¡Voy!'}</button> <a href={`https://wa.me/${p.wa}`} target="_blank" style={{marginLeft:'8px',color:'#25D366'}}>WhatsApp</a></div>)})}</div>
+    <div style={{ minHeight: '100vh', background: '#f0f7ff', fontFamily: 'system-ui' }}>
+      {/* HEADER */}
+      <div style={{ background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', padding: '20px', color: 'white', textAlign: 'center' }}>
+        <h1 style={{ margin: 0, fontSize: '28px', fontWeight: '800' }}>⚽ Juguemos Ya.ar</h1>
+        <p style={{ margin: '5px 0 0', opacity: 0.9 }}>Encontrá partido en Tucumán al toque</p>
+      </div>
 
-      {show && (<div className="modal" onClick={()=>setShow(false)}><div onClick={e=>e.stopPropagation()}>
-        <h3>Publicar partido</h3>
-        <input placeholder="Cancha" value={form.cancha} onChange={e=>setForm({...form, cancha:e.target.value})}/>
-        <input placeholder="Dirección" value={form.direccion} onChange={e=>setForm({...form, direccion:e.target.value})}/>
-        <select value={form.tipo} onChange={e=>setForm({...form, tipo:e.target.value})}><option>F5</option><option>F7</option><option>F11</option></select>
-        <select value={form.genero} onChange={e=>setForm({...form, genero:e.target.value})}><option>Masculino</option><option>Femenino</option><option>Mixto</option></select>
-        <input placeholder="Hora ej: 21:00" value={form.hora} onChange={e=>setForm({...form, hora:e.target.value})}/>
-        
-        <label style={{fontSize:'14px',marginTop:'5px'}}>¿Cuántos faltan?</label>
-        <select value={form.falta} onChange={e=>setForm({...form, falta:e.target.value})}>
-          <option value="1">Falta 1</option>
-          <option value="2">Faltan 2</option>
-          <option value="3">Faltan 3</option>
-          <option value="4">Faltan 4</option>
-          <option value="5">Faltan 5+</option>
-        </select>
+      <div style={{ maxWidth: '480px', margin: '0 auto', padding: '20px' }}>
+        {/* FORM CARD */}
+        <div style={{ background: 'white', borderRadius: '16px', padding: '20px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
+          <h2 style={{ margin: '0 0 15px', fontSize: '18px', fontWeight: '700' }}>📢 Publicar Partido</h2>
+          
+          <label style={{ fontSize: '14px', fontWeight: '600', display: 'block', marginTop: '12px' }}>Zona</label>
+          <input
+            placeholder="Ej: Yerba Buena, Centro..."
+            value={form.zona}
+            onChange={e => setForm({ ...form, zona: e.target.value })}
+            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', marginTop: '5px', fontSize: '15px', boxSizing: 'border-box' }}
+          />
 
-        <input placeholder="WhatsApp ej: 3815551234" value={form.wa} onChange={e=>setForm({...form, wa:e.target.value})}/>
-        <button onClick={publicar} style={{background:'#22c55e',color:'white',padding:'10px',border:'none',borderRadius:'8px',fontWeight:'bold'}}>Publicar</button>
-        <button onClick={()=>setShow(false)} style={{background:'#333',color:'white',padding:'8px',border:'none',borderRadius:'8px'}}>Cancelar</button>
-      </div></div>)}
+          <label style={{ fontSize: '14px', fontWeight: '600', display: 'block', marginTop: '12px' }}>Lugar / Cancha</label>
+          <input
+            placeholder="Ej: La Usina, El Corte..."
+            value={form.lugar}
+            onChange={e => setForm({ ...form, lugar: e.target.value })}
+            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', marginTop: '5px', fontSize: '15px', boxSizing: 'border-box' }}
+          />
+
+          <label style={{ fontSize: '14px', fontWeight: '600', display: 'block', marginTop: '12px' }}>Horario</label>
+          <input
+            type="time"
+            value={form.hora}
+            onChange={e => setForm({ ...form, hora: e.target.value })}
+            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', marginTop: '5px', fontSize: '15px', boxSizing: 'border-box' }}
+          />
+
+          <label style={{ fontSize: '14px', fontWeight: '600', display: 'block', marginTop: '12px' }}>¿Cuántos faltan?</label>
+          <select
+            value={form.falta}
+            onChange={e => setForm({ ...form, falta: e.target.value })}
+            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', marginTop: '5px', fontSize: '15px', background: 'white', boxSizing: 'border-box' }}
+          >
+            <option value="1">Falta 1 jugador</option>
+            <option value="2">Faltan 2 jugadores</option>
+            <option value="3">Faltan 3 jugadores</option>
+            <option value="4">Faltan 4 jugadores</option>
+            <option value="5">Faltan 5+ jugadores</option>
+          </select>
+
+          <label style={{ fontSize: '14px', fontWeight: '600', display: 'block', marginTop: '12px' }}>WhatsApp</label>
+          <input
+            placeholder="381..."
+            value={form.whatsapp}
+            onChange={e => setForm({ ...form, whatsapp: e.target.value })}
+            style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #ddd', marginTop: '5px', fontSize: '15px', boxSizing: 'border-box' }}
+          />
+
+          <button
+            onClick={publicar}
+            style={{ width: '100%', marginTop: '20px', padding: '14px', borderRadius: '12px', border: 'none', background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', color: 'white', fontSize: '16px', fontWeight: '700', cursor: 'pointer' }}
+          >
+            Publicar Partido
+          </button>
+        </div>
+
+        {/* LISTA */}
+        <div style={{ marginTop: '25px' }}>
+          {partidos.map(p => (
+            <div key={p.id} style={{ background: 'white', borderRadius: '14px', padding: '16px', marginBottom: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', borderLeft: '4px solid #0ea5e9' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong>{p.lugar} - {p.zona}</strong>
+                <span style={{ background: '#e0f2fe', color: '#0284c7', padding: '4px 10px', borderRadius: '20px', fontSize: '13px', fontWeight: '700' }}>
+                  Faltan {p.falta}
+                </span>
+              </div>
+              <div style={{ marginTop: '6px', color: '#555', fontSize: '14px' }}>🕒 {p.hora}hs</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
+
+export default App
