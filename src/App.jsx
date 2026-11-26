@@ -8,6 +8,7 @@ const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabase
 export default function App(){
   const [form,setForm]=useState({zona:"",lugar:"",hora:"",falta:"1", whatsapp:"", fecha:""})
   const [partidos,setPartidos]=useState([])
+  const hoyISO = new Date().toISOString().split('T')[0]
 
   const cargar = async()=>{
     if(!supabase) return
@@ -70,7 +71,7 @@ export default function App(){
           <input style={{width:'100%', padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} placeholder="📍 Zona Ej: Yerba Buena" value={form.zona} onChange={e=>setForm({...form,zona:e.target.value})}/>
           <input style={{width:'100%', padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} placeholder="🏟️ Cancha Ej: Morocha" value={form.lugar} onChange={e=>setForm({...form,lugar:e.target.value})}/>
           <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:12}}>
-            <input style={{padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} type="date" value={form.fecha} onChange={e=>setForm({...form,fecha:e.target.value})}/>
+            <input style={{padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} type="date" min={hoyISO} value={form.fecha} onChange={e=>setForm({...form,fecha:e.target.value})}/>
             <input style={{padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} type="time" value={form.hora} onChange={e=>setForm({...form,hora:e.target.value})}/>
           </div>
           <select style={{width:'100%', padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} value={form.falta} onChange={e=>setForm({...form,falta:e.target.value})}>
