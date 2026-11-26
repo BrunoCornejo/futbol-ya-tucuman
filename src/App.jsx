@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
+// CLAVES - Si no tenes .env, Vercel las agarra de acá
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null
@@ -14,8 +15,6 @@ export default function App(){
     if(!supabase) return
     const {data} = await supabase.from('partidos').select('*').order('fecha',{ascending:true}).order('hora',{ascending:true})
     if(!data) return
-    
-    // SE BORRA SOLO CUANDO PASA LA HORA DEL DIA
     const ahora = new Date()
     for(let p of data){
       if(p.fecha && p.hora){
@@ -25,19 +24,24 @@ export default function App(){
         }
       }
     }
-    // Vuelve a cargar ya ordenado por dia y horario
     const {data: limpios} = await supabase.from('partidos').select('*').order('fecha',{ascending:true}).order('hora',{ascending:true})
     if(limpios) setPartidos(limpios)
   }
   useEffect(()=>{cargar()},[])
 
   const publicar= async()=>{
+    if(!supabase){
+      alert("ERROR: Faltan las claves de Supabase en Vercel. Revisa el .env")
+      return
+    }
     if(!form.lugar || !form.hora || !form.whatsapp || !form.fecha) return alert("Completá día, cancha, hora y WhatsApp")
     const {error}=await supabase.from('partidos').insert([{zona: form.zona, lugar: form.lugar, hora: form.hora, fecha: form.fecha, falta: Number(form.falta), whatsapp: form.whatsapp}])
-    if(error) return alert(error.message)
+    if(error) return alert("Error al publicar: " + error.message)
     setForm({zona:"",lugar:"",hora:"",falta:"1", whatsapp:"", fecha:""})
     cargar()
+    alert("¡Partido publicado!")
   }
+
   const irAJugar= async(id)=>{
     const p = partidos.find(x=>x.id===id)
     if(Number(p.falta)<=0) return
@@ -66,7 +70,6 @@ export default function App(){
           <h2 style={{fontWeight:900, fontSize:28, color:'#1d4ed8', margin:0, marginTop:-8, letterSpacing:-1}}>TUCUMAN</h2>
           <p style={{color:'#64748b', fontSize:13, marginTop:10, background:'#f8fafc', padding:'6px 10px', borderRadius:8, display:'inline-block'}}>⚽ Conectá jugadores que les falta uno</p>
         </div>
-
         <div style={{display:'grid', gap:12, background:'white', padding:18, borderRadius:20, border:'1px solid #e2e8f0', boxShadow:'0 4px 20px rgba(0,0,0,0.04)'}}>
           <input style={{width:'100%', padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} placeholder="📍 Zona Ej: Yerba Buena" value={form.zona} onChange={e=>setForm({...form,zona:e.target.value})}/>
           <input style={{width:'100%', padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} placeholder="🏟️ Cancha Ej: Morocha" value={form.lugar} onChange={e=>setForm({...form,lugar:e.target.value})}/>
@@ -80,7 +83,6 @@ export default function App(){
           <input style={{width:'100%', padding:'14px 16px', borderRadius:12, border:'1px solid #e2e8f0', fontSize:14, background:'#f8fafc', outline:'none'}} placeholder="📱 Tu WhatsApp 381..." value={form.whatsapp} onChange={e=>setForm({...form,whatsapp:e.target.value})}/>
           <button onClick={publicar} style={{width:'100%', background:'#0f172a', color:'white', padding:15, borderRadius:12, fontWeight:800, fontSize:15, border:'none', cursor:'pointer', marginTop:4}}>Publicar partido →</button>
         </div>
-
         <div style={{marginTop:30}}>
           <h3 style={{fontWeight:800, fontSize:13, color:'#0f172a', marginBottom:14, textTransform:'uppercase'}}>Ordenado por día y hora • {partidos.length}</h3>
           {partidos.map(p=>(
