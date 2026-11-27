@@ -96,7 +96,7 @@ function App() {
           <input name="fecha" type="date" value={form.fecha} onChange={handleChange} style={s} />
           <input name="hora" value={form.hora} onChange={handleChange} placeholder="Hora" style={s} />
           <input name="cantidad" type="number" min="1" max="9" value={form.cantidad} onChange={handleChange} style={s} />
-          <button type="submit" style={{ padding: '14px', background: '#0ea5e9', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 'bold' }}>Agregar Jugador</button>
+          <button type="submit" style={{ padding: '14px', background: '#0ea5e9', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 'bold' }}>Buscar Jugador</button>
         </form>
 
         <div style={{ marginTop: '20px' }}>
