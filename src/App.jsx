@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// PONÉ ACÁ TU URL Y KEY REAL - LA MISMA QUE TE HIZO ANDAR ANTES
 const supabaseUrl = 'https://hvufwmozkrgcvkkohwea.supabase.co' 
 const supabaseKey = "sb_publishable_C94a9y8xnmlgX8p7Sbd6Uw_2hCUXeR8"
 const supabase = createClient(supabaseUrl, supabaseKey)
 
 function App() {
   const [jugadores, setJugadores] = useState([])
-  const [form, setForm] = useState({ posicion: 'Delantero', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
+  const [form, setForm] = useState({ posicion: 'Delantero', genero: 'Masculino', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
 
   const cargar = async () => {
     const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
@@ -31,13 +30,13 @@ function App() {
   const agregar = async (e) => {
     e.preventDefault()
     const { data, error } = await supabase.from('jugadores').insert([{
-      posicion: form.posicion, telefono: form.telefono, direccion: form.direccion,
+      posicion: form.posicion, genero: form.genero, telefono: form.telefono, direccion: form.direccion,
       cancha: form.cancha, fecha: form.fecha || null, hora: form.hora,
       cantidad: parseInt(form.cantidad), anotados: 0
     }]).select().single()
     if (error) { alert('Error al guardar: ' + error.message); return }
     if (data) setJugadores([data, ...jugadores])
-    setForm({ posicion: 'Delantero', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
+    setForm({ posicion: 'Delantero', genero: 'Masculino', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
   }
 
   const voy = async (j) => {
@@ -60,6 +59,12 @@ function App() {
     await supabase.from('jugadores').delete().eq('id', id)
   }
 
+  const formatearFecha = (fecha) => {
+    if (!fecha) return ''
+    const [anio, mes, dia] = fecha.split('-')
+    return `${dia}-${mes}-${anio}`
+  }
+
   const s = { padding: '12px', borderRadius: '10px', border: '1px solid #bae6fd', background: 'white' }
 
   return (
@@ -68,12 +73,12 @@ function App() {
         <h1 style={{ textAlign: 'center', color: '#0369a1', fontWeight: '800' }}>Futbol Ya - Tucumán</h1>
         <form onSubmit={agregar} style={{ background: 'white', padding: '22px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '10px', border: '2px solid #bae6fd', marginTop: '20px' }}>
           <select name="posicion" value={form.posicion} onChange={handleChange} style={s}><option>Delantero</option><option>Mediocampista</option><option>Defensa</option><option>Arquero</option></select>
+          <select name="genero" value={form.genero} onChange={handleChange} style={{ ...s, fontWeight: 'bold' }}><option>Masculino</option><option>Femenino</option><option>Mixto</option></select>
           <input name="telefono" value={form.telefono} onChange={handleChange} placeholder="Teléfono" style={s} />
           <input name="direccion" value={form.direccion} onChange={handleChange} placeholder="Dirección" style={s} />
           <input name="cancha" value={form.cancha} onChange={handleChange} placeholder="Cancha" style={s} />
           <input name="fecha" type="date" value={form.fecha} onChange={handleChange} style={s} />
           <input name="hora" value={form.hora} onChange={handleChange} placeholder="Hora" style={s} />
-          
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', borderRadius: '10px', border: '1px solid #bae6fd', background: 'white' }}>
             <span style={{ fontSize: '14px' }}>Faltan (1-9):</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -82,7 +87,6 @@ function App() {
               <button type="button" onClick={() => { let n = parseInt(form.cantidad) + 1; if (n > 9) n = 9; setForm({ ...form, cantidad: n.toString() }) }} style={{ width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: '#0ea5e9', color: 'white', fontWeight: 'bold' }}>+</button>
             </div>
           </div>
-
           <button type="submit" style={{ padding: '14px', background: '#0ea5e9', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 'bold' }}>Buscar Jugador</button>
         </form>
 
@@ -95,8 +99,8 @@ function App() {
               <div key={j.id} style={{ background: completo ? '#dcfce7' : 'white', padding: '16px', borderRadius: '16px', marginBottom: '12px', border: `2px solid ${completo ? '#86efac' : '#bae6fd'}` }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <div style={{ fontSize: '14px', lineHeight: '1.5' }}>
-                    <b style={{ fontSize: '16px', color: '#0369a1' }}>{j.posicion} - {j.cancha}</b><br/>
-                    📍 {j.direccion} | 📅 {j.fecha} ⏰ {j.hora}<br/>
+                    <b style={{ fontSize: '16px', color: '#0369a1' }}>{j.posicion} {j.genero ? `- ${j.genero}` : ''} - {j.cancha}</b><br/>
+                    📍 {j.direccion} | 📅 {formatearFecha(j.fecha)} ⏰ {j.hora}<br/>
                     Tel: {j.telefono} <a href={`https://wa.me/54${j.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ marginLeft: '6px', textDecoration: 'none' }}>📱</a>
                   </div>
                   <button onClick={() => eliminar(j.id)} style={{ background: '#e2e8f0', border: 'none', padding: '5px 10px', borderRadius: '6px', height: 'fit-content' }}>X</button>
