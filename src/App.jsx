@@ -1,86 +1,114 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = 'https://hvufwmozkrgcvkkohwea.supabase.co'
-const supabaseKey = 'sb_publishable_C94a9y8xnmlgX8p7Sbd6Uw_2hCUXeR8'
+// PONÉ ACÁ TU URL Y KEY REAL - LA MISMA QUE TE HIZO ANDAR ANTES
+const supabaseUrl = 'https://hvufwmozkrgcvkkohwea.supabase.co' 
+const supabaseKey = "sb_publishable_C94a9y8xnmlgX8p7Sbd6Uw_2hCUXeR8"
 const supabase = createClient(supabaseUrl, supabaseKey)
 
-export default function App() {
+function App() {
   const [jugadores, setJugadores] = useState([])
-  const [nombre, setNombre] = useState('')
-  const [telefono, setTelefono] = useState('')
-  const [cantidad, setCantidad] = useState(1)
+  const [form, setForm] = useState({ posicion: 'Delantero', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
 
-  useEffect(() => { cargarJugadores() }, [])
-
-  const cargarJugadores = async () => {
-    const { data } = await supabase.from('jugadores').select('*').order('id', { ascending: false })
+  const cargar = async () => {
+    const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
     if (data) setJugadores(data)
   }
 
-  const cambiarCantidad = (delta) => {
-    setCantidad(prev => {
-      let nueva = prev + delta
-      if (nueva < 1) nueva = 1
-      if (nueva > 9) nueva = 9
-      return nueva
-    })
+  useEffect(() => { cargar() }, [])
+
+  const handleChange = (e) => {
+    let { name, value } = e.target
+    if (name === 'cantidad') {
+      let num = parseInt(value) || 1
+      if (num < 1) num = 1
+      if (num > 9) num = 9
+      value = num.toString()
+    }
+    setForm({ ...form, [name]: value })
   }
 
-  const handleCantidadInput = (e) => {
-    let val = parseInt(e.target.value) || 1
-    if (val < 1) val = 1
-    if (val > 9) val = 9
-    setCantidad(val)
+  const agregar = async (e) => {
+    e.preventDefault()
+    const { data, error } = await supabase.from('jugadores').insert([{
+      posicion: form.posicion, telefono: form.telefono, direccion: form.direccion,
+      cancha: form.cancha, fecha: form.fecha || null, hora: form.hora,
+      cantidad: parseInt(form.cantidad), anotados: 0
+    }]).select().single()
+    if (error) { alert('Error al guardar: ' + error.message); return }
+    if (data) setJugadores([data, ...jugadores])
+    setForm({ posicion: 'Delantero', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
   }
 
-  const agregarJugador = async () => {
-    if (!nombre || !telefono) return
-    await supabase.from('jugadores').insert([{ nombre, telefono, cantidad, estado: 'voy' }])
-    setNombre(''); setTelefono(''); setCantidad(1)
-    cargarJugadores()
+  const voy = async (j) => {
+    const faltan = j.cantidad - (j.anotados || 0)
+    if (faltan <= 0) return
+    const nuevoAnotados = (j.anotados || 0) + 1
+    setJugadores(jugadores.map(x => x.id === j.id ? { ...x, anotados: nuevoAnotados } : x))
+    await supabase.from('jugadores').update({ anotados: nuevoAnotados }).eq('id', j.id)
   }
 
-  const cambiarEstado = async (id, nuevoEstado) => {
-    await supabase.from('jugadores').update({ estado: nuevoEstado }).eq('id', id)
-    cargarJugadores()
+  const noVoy = async (j) => {
+    if ((j.anotados || 0) <= 0) return
+    const nuevoAnotados = j.anotados - 1
+    setJugadores(jugadores.map(x => x.id === j.id ? { ...x, anotados: nuevoAnotados } : x))
+    await supabase.from('jugadores').update({ anotados: nuevoAnotados }).eq('id', j.id)
   }
+
+  const eliminar = async (id) => {
+    setJugadores(jugadores.filter(j => j.id !== id))
+    await supabase.from('jugadores').delete().eq('id', id)
+  }
+
+  const s = { padding: '12px', borderRadius: '10px', border: '1px solid #bae6fd', background: 'white' }
 
   return (
-    <div style={{ backgroundColor: '#e0f2fe', minHeight: '100vh', padding: '20px', fontFamily: 'sans-serif' }}>
-      <h1 style={{ textAlign: 'center', color: '#0ea5e9', fontWeight: 'bold' }}>Futbol Ya - Tucumán</h1>
+    <div style={{ minHeight: '100vh', background: '#e0f2fe', padding: '20px', fontFamily: 'system-ui' }}>
+      <div style={{ maxWidth: '650px', margin: '0 auto' }}>
+        <h1 style={{ textAlign: 'center', color: '#0369a1', fontWeight: '800' }}>Futbol Ya - Tucumán</h1>
+        <form onSubmit={agregar} style={{ background: 'white', padding: '22px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '10px', border: '2px solid #bae6fd', marginTop: '20px' }}>
+          <select name="posicion" value={form.posicion} onChange={handleChange} style={s}><option>Delantero</option><option>Mediocampista</option><option>Defensa</option><option>Arquero</option></select>
+          <input name="telefono" value={form.telefono} onChange={handleChange} placeholder="Teléfono" style={s} />
+          <input name="direccion" value={form.direccion} onChange={handleChange} placeholder="Dirección" style={s} />
+          <input name="cancha" value={form.cancha} onChange={handleChange} placeholder="Cancha" style={s} />
+          <input name="fecha" type="date" value={form.fecha} onChange={handleChange} style={s} />
+          <input name="hora" value={form.hora} onChange={handleChange} placeholder="Hora" style={s} />
+          <input name="cantidad" type="number" min="1" max="9" value={form.cantidad} onChange={handleChange} style={s} />
+          <button type="submit" style={{ padding: '14px', background: '#0ea5e9', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 'bold' }}>Buscar Jugador</button>
+        </form>
 
-      <div style={{ backgroundColor: 'white', padding: '15px', borderRadius: '12px', border: '2px solid #0ea5e9', marginBottom: '20px' }}>
-        <input placeholder="Nombre" value={nombre} onChange={e => setNombre(e.target.value)} style={{ width: '100%', padding: '10px', marginBottom: '10px', borderRadius: '8px', border: '1px solid #ccc' }} />
-        <input placeholder="WhatsApp" value={telefono} onChange={e => setTelefono(e.target.value)} style={{ width: '100%', padding: '10px', marginBottom: '10px', borderRadius: '8px', border: '1px solid #ccc' }} />
-        
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-          <label>Cantidad:</label>
-          <button onClick={() => cambiarCantidad(-1)} style={{ backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '50%', width: '35px', height: '35px', cursor: 'pointer', fontWeight: 'bold' }}>-</button>
-          <input type="number" min="1" max="9" value={cantidad} onChange={handleCantidadInput} style={{ width: '60px', textAlign: 'center', padding: '8px', borderRadius: '8px', border: '1px solid #ccc' }} />
-          <button onClick={() => cambiarCantidad(1)} style={{ backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '50%', width: '35px', height: '35px', cursor: 'pointer', fontWeight: 'bold' }}>+</button>
+        <div style={{ marginTop: '20px' }}>
+          {jugadores.map(j => {
+            const anotados = j.anotados || 0
+            const faltan = j.cantidad - anotados
+            const completo = faltan <= 0
+            return (
+              <div key={j.id} style={{ background: completo ? '#dcfce7' : 'white', padding: '16px', borderRadius: '16px', marginBottom: '12px', border: `2px solid ${completo ? '#86efac' : '#bae6fd'}` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ fontSize: '14px', lineHeight: '1.5' }}>
+                    <b style={{ fontSize: '16px', color: '#0369a1' }}>{j.posicion} - {j.cancha}</b><br/>
+                    📍 {j.direccion} | 📅 {j.fecha} ⏰ {j.hora}<br/>
+                    Tel: {j.telefono} <a href={`https://wa.me/54${j.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ marginLeft: '6px', textDecoration: 'none' }}>📱</a>
+                  </div>
+                  <button onClick={() => eliminar(j.id)} style={{ background: '#e2e8f0', border: 'none', padding: '5px 10px', borderRadius: '6px', height: 'fit-content' }}>X</button>
+                </div>
+                <div style={{ marginTop: '10px', padding: '10px', background: completo ? '#bbf7d0' : '#f0f9ff', borderRadius: '10px', textAlign: 'center', fontWeight: '900', color: completo ? '#166534' : '#0369a1' }}>
+                  {completo ? '🔒 CUPO COMPLETADO' : `FALTAN ${faltan} DE ${j.cantidad} - VAN ${anotados}`}
+                </div>
+                <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+                  <button onClick={() => voy(j)} disabled={completo} style={{ flex: 1, padding: '12px', background: completo ? '#9ca3af' : '#0ea5e9', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 'bold' }}>
+                    {completo ? 'CUPO COMPLETADO' : '✅ VOY'}
+                  </button>
+                  <button onClick={() => noVoy(j)} disabled={anotados === 0} style={{ flex: 1, padding: '12px', background: 'white', color: '#ef4444', border: '2px solid #fecaca', borderRadius: '10px', fontWeight: 'bold', opacity: anotados === 0 ? 0.4 : 1 }}>
+                    ❌ NO VOY
+                  </button>
+                </div>
+              </div>
+            )
+          })}
         </div>
-
-        <button onClick={agregarJugador} style={{ width: '100%', backgroundColor: '#0ea5e9', color: 'white', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>Agregar Jugador</button>
       </div>
-
-      {jugadores.map(j => (
-        <div key={j.id} style={{ backgroundColor: 'white', padding: '12px', borderRadius: '12px', border: '2px solid #0ea5e9', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <strong>{j.nombre}</strong> - Faltan {j.cantidad}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-              <span>{j.telefono}</span>
-              <a href={`https://wa.me/54${j.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', color: 'white', fontSize: '14px' }}>
-                W
-              </a>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: '5px' }}>
-            <button onClick={() => cambiarEstado(j.id, 'voy')} style={{ backgroundColor: '#0ea5e9', color: 'white', border: 'none', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer' }}>✅ VOY</button>
-            <button onClick={() => cambiarEstado(j.id, 'no_voy')} style={{ backgroundColor: '#0ea5e9', color: 'white', border: 'none', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer' }}>❌ NO VOY</button>
-          </div>
-        </div>
-      ))}
     </div>
   )
 }
+export default App
