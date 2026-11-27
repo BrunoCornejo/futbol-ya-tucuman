@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
 // PONÉ ACÁ TU URL Y KEY REAL - LA MISMA QUE TE HIZO ANDAR ANTES
-const supabaseUrl = 'https://TU_PROYECTO_REAL.supabase.co' 
-const supabaseKey = 'eyJhbGciOi...TU_KEY_ANON_REAL_LARGA'
+const supabaseUrl = 'https://hvufwmozkrgcvkkohwea.supabase.co' 
+const supabaseKey = "sb_publishable_C94a9y8xnmlgX8p7Sbd6Uw_2hCUXeR8"
 const supabase = createClient(supabaseUrl, supabaseKey)
 
 function App() {
