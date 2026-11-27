@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// PEGA ACA TU URL Y TU KEY DE SUPABASE
 const supabaseUrl = 'https://TU_PROYECTO.supabase.co'
 const supabaseKey = 'TU_ANON_KEY_AQUI'
 const supabase = createClient(supabaseUrl, supabaseKey)
@@ -37,31 +36,37 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-green-50 p-4">
-      <div className="max-w-2xl mx-auto">
-        <h1 className="text-3xl font-bold text-center mb-6 text-green-700">Futbol Ya - Tucumán</h1>
+    <div style={{ minHeight: '100vh', background: '#f0fdf4', padding: '20px', fontFamily: 'system-ui' }}>
+      <div style={{ maxWidth: '600px', margin: '0 auto' }}>
+        <h1 style={{ textAlign: 'center', color: '#15803d', fontSize: '32px', fontWeight: 'bold', marginBottom: '20px' }}>
+          Futbol Ya - Tucumán
+        </h1>
 
-        <form onSubmit={agregarJugador} className="bg-white p-4 rounded-lg shadow mb-6">
-          <input type="text" placeholder="Nombre del jugador" value={nombre} onChange={(e) => setNombre(e.target.value)} className="w-full p-2 border rounded mb-2" />
-          <select value={posicion} onChange={(e) => setPosicion(e.target.value)} className="w-full p-2 border rounded mb-2">
+        <form onSubmit={agregarJugador} style={{ background: 'white', padding: '20px', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <input type="text" placeholder="Nombre del jugador" value={nombre} onChange={e => setNombre(e.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ccc' }} />
+          <select value={posicion} onChange={e => setPosicion(e.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ccc' }}>
             <option>Delantero</option>
             <option>Mediocampista</option>
             <option>Defensa</option>
             <option>Arquero</option>
           </select>
-          <input type="text" placeholder="Teléfono (opcional)" value={telefono} onChange={(e) => setTelefono(e.target.value)} className="w-full p-2 border rounded mb-2" />
-          <button type="submit" className="w-full bg-green-600 text-white p-2 rounded font-bold">Agregar Jugador</button>
+          <input type="text" placeholder="Teléfono (opcional)" value={telefono} onChange={e => setTelefono(e.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid #ccc' }} />
+          <button type="submit" style={{ padding: '12px', background: '#16a34a', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}>
+            Agregar Jugador
+          </button>
         </form>
 
-        <div className="bg-white p-4 rounded-lg shadow">
-          <h2 className="font-bold mb-3">Jugadores ({jugadores.length})</h2>
-          {cargando ? <p>Cargando...</p> : jugadores.length === 0 ? <p>No hay jugadores todavía.</p> : jugadores.map((j) => (
-            <div key={j.id} className="flex justify-between items-center border-b py-2">
+        <div style={{ background: 'white', padding: '20px', borderRadius: '12px', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>
+          <h2 style={{ fontWeight: 'bold', marginBottom: '15px' }}>Jugadores ({jugadores.length})</h2>
+          {cargando ? <p>Cargando...</p> : jugadores.length === 0 ? <p>No hay jugadores todavía.</p> : jugadores.map(j => (
+            <div key={j.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', padding: '10px 0' }}>
               <div>
-                <p className="font-bold">{j.nombre}</p>
-                <p className="text-sm text-gray-500">{j.posicion} - {j.telefono}</p>
+                <div style={{ fontWeight: 'bold' }}>{j.nombre}</div>
+                <div style={{ fontSize: '13px', color: '#666' }}>{j.posicion} {j.telefono ? `- ${j.telefono}` : ''}</div>
               </div>
-              <button onClick={() => eliminarJugador(j.id)} className="bg-red-500 text-white px-3 py-1 rounded text-sm">Eliminar</button>
+              <button onClick={() => eliminarJugador(j.id)} style={{ background: '#ef4444', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '6px', cursor: 'pointer' }}>
+                Eliminar
+              </button>
             </div>
           ))}
         </div>
