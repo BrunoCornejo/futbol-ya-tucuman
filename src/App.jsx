@@ -7,7 +7,7 @@ const supabase = createClient(supabaseUrl, supabaseKey)
 
 function App() {
   const [jugadores, setJugadores] = useState([])
-  const [form, setForm] = useState({ posicion: 'Delantero', genero: 'Masculino', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
+  const [form, setForm] = useState({ posicion: 'Delantero', genero: 'Masculino', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1', descripcion: '' })
 
   const cargar = async () => {
     const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
@@ -32,11 +32,11 @@ function App() {
     const { data, error } = await supabase.from('jugadores').insert([{
       posicion: form.posicion, genero: form.genero, telefono: form.telefono, direccion: form.direccion,
       cancha: form.cancha, fecha: form.fecha || null, hora: form.hora,
-      cantidad: parseInt(form.cantidad), anotados: 0
+      cantidad: parseInt(form.cantidad), anotados: 0, descripcion: form.descripcion
     }]).select().single()
     if (error) { alert('Error al guardar: ' + error.message); return }
     if (data) setJugadores([data, ...jugadores])
-    setForm({ posicion: 'Delantero', genero: 'Masculino', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
+    setForm({ posicion: 'Delantero', genero: 'Masculino', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1', descripcion: '' })
   }
 
   const voy = async (j) => {
@@ -79,6 +79,7 @@ function App() {
           <input name="cancha" value={form.cancha} onChange={handleChange} placeholder="Cancha" style={s} />
           <input name="fecha" type="date" value={form.fecha} onChange={handleChange} style={s} />
           <input name="hora" value={form.hora} onChange={handleChange} placeholder="Hora" style={s} />
+          <textarea name="descripcion" value={form.descripcion} onChange={handleChange} placeholder="Descripción del partido - ej: Partido tranqui, llevar camiseta blanca, se paga $2000 cada uno..." style={{ ...s, minHeight: '80px', resize: 'vertical' }} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', borderRadius: '10px', border: '1px solid #bae6fd', background: 'white' }}>
             <span style={{ fontSize: '14px' }}>Faltan (1-9):</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -102,6 +103,7 @@ function App() {
                     <b style={{ fontSize: '16px', color: '#0369a1' }}>{j.posicion} {j.genero ? `- ${j.genero}` : ''} - {j.cancha}</b><br/>
                     📍 {j.direccion} | 📅 {formatearFecha(j.fecha)} ⏰ {j.hora}<br/>
                     Tel: {j.telefono} <a href={`https://wa.me/54${j.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ marginLeft: '6px', textDecoration: 'none' }}>📱</a>
+                    {j.descripcion && <><br/><span style={{ background: '#f0f9ff', padding: '6px 8px', borderRadius: '6px', display: 'inline-block', marginTop: '6px' }}>📝 {j.descripcion}</span></>}
                   </div>
                   <button onClick={() => eliminar(j.id)} style={{ background: '#e2e8f0', border: 'none', padding: '5px 10px', borderRadius: '6px', height: 'fit-content' }}>X</button>
                 </div>
