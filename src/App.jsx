@@ -1,31 +1,21 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// DEJA TU URL Y KEY REAL QUE YA TENES - LA MISMA QUE TE HIZO ANDAR
+// PONÉ ACÁ TU URL Y KEY REAL - LA MISMA QUE TE HIZO ANDAR ANTES
 const supabaseUrl = 'https://TU_PROYECTO_REAL.supabase.co' 
 const supabaseKey = 'eyJhbGciOi...TU_KEY_ANON_REAL_LARGA'
 const supabase = createClient(supabaseUrl, supabaseKey)
 
 function App() {
-  const [jugadores, setJugadores] = useState(() => {
-    const guardados = localStorage.getItem('jugadores_futbol')
-    return guardados ? JSON.parse(guardados) : []
-  })
+  const [jugadores, setJugadores] = useState([])
   const [form, setForm] = useState({ posicion: 'Delantero', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
 
-  useEffect(() => {
-    localStorage.setItem('jugadores_futbol', JSON.stringify(jugadores))
-  }, [jugadores])
+  const cargar = async () => {
+    const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
+    if (data) setJugadores(data)
+  }
 
-  useEffect(() => {
-    const cargar = async () => {
-      try {
-        const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
-        if (data && data.length > 0) setJugadores(data)
-      } catch (e) {}
-    }
-    cargar()
-  }, [])
+  useEffect(() => { cargar() }, [])
 
   const handleChange = (e) => {
     let { name, value } = e.target
@@ -40,46 +30,34 @@ function App() {
 
   const agregar = async (e) => {
     e.preventDefault()
-    const nuevo = {
-      id: Date.now(),
-      posicion: form.posicion,
-      telefono: form.telefono,
-      direccion: form.direccion,
-      cancha: form.cancha,
-      fecha: form.fecha,
-      hora: form.hora,
-      cantidad: parseInt(form.cantidad),
-      anotados: 0
-    }
-    setJugadores([nuevo, ...jugadores])
+    const { data, error } = await supabase.from('jugadores').insert([{
+      posicion: form.posicion, telefono: form.telefono, direccion: form.direccion,
+      cancha: form.cancha, fecha: form.fecha || null, hora: form.hora,
+      cantidad: parseInt(form.cantidad), anotados: 0
+    }]).select().single()
+    if (error) { alert('Error al guardar: ' + error.message); return }
+    if (data) setJugadores([data, ...jugadores])
     setForm({ posicion: 'Delantero', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1' })
-    try {
-      await supabase.from('jugadores').insert([{
-        posicion: nuevo.posicion, telefono: nuevo.telefono, direccion: nuevo.direccion,
-        cancha: nuevo.cancha, fecha: nuevo.fecha || null, hora: nuevo.hora,
-        cantidad: nuevo.cantidad, anotados: 0
-      }])
-    } catch (err) {}
   }
 
   const voy = async (j) => {
     const faltan = j.cantidad - (j.anotados || 0)
     if (faltan <= 0) return
-    const nuevos = jugadores.map(x => x.id === j.id ? { ...x, anotados: (x.anotados || 0) + 1 } : x)
-    setJugadores(nuevos)
-    try { await supabase.from('jugadores').update({ anotados: (j.anotados || 0) + 1 }).eq('id', j.id) } catch(e){}
+    const nuevoAnotados = (j.anotados || 0) + 1
+    setJugadores(jugadores.map(x => x.id === j.id ? { ...x, anotados: nuevoAnotados } : x))
+    await supabase.from('jugadores').update({ anotados: nuevoAnotados }).eq('id', j.id)
   }
 
   const noVoy = async (j) => {
     if ((j.anotados || 0) <= 0) return
-    const nuevos = jugadores.map(x => x.id === j.id ? { ...x, anotados: x.anotados - 1 } : x)
-    setJugadores(nuevos)
-    try { await supabase.from('jugadores').update({ anotados: j.anotados - 1 }).eq('id', j.id) } catch(e){}
+    const nuevoAnotados = j.anotados - 1
+    setJugadores(jugadores.map(x => x.id === j.id ? { ...x, anotados: nuevoAnotados } : x))
+    await supabase.from('jugadores').update({ anotados: nuevoAnotados }).eq('id', j.id)
   }
 
-  const eliminar = (id) => {
+  const eliminar = async (id) => {
     setJugadores(jugadores.filter(j => j.id !== id))
-    supabase.from('jugadores').delete().eq('id', id).then(()=>{})
+    await supabase.from('jugadores').delete().eq('id', id)
   }
 
   const s = { padding: '12px', borderRadius: '10px', border: '1px solid #bae6fd', background: 'white' }
