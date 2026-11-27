@@ -1,70 +1,96 @@
-"use client";
-import { useState, useEffect } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { useState, useEffect } from 'react'
+import { supabase } from './lib/supabase'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+function App() {
+  const [jugadores, setJugadores] = useState([])
+  const [nombre, setNombre] = useState('')
+  const [telefono, setTelefono] = useState('')
+  const [posicion, setPosicion] = useState('')
 
-export default function FutbolYa() {
-  const [partidos, setPartidos] = useState([]);
-  const [form, setForm] = useState({ avenida: "Av. Perón", morocha: "", fecha: "", hora: "", falta: "Falta 1", whatsapp: "3812948594" });
+  useEffect(() => {
+    cargar()
+  }, [])
 
-  const cargar = async () => {
-    const { data } = await supabase.from("partidos").select("*").order("fecha", { ascending: true }).order("hora", { ascending: true });
-    setPartidos(data || []);
-  };
+  async function cargar() {
+    const { data } = await supabase
+      .from('jugadores')
+      .select('*')
+      .order('created_at', { ascending: false })
+    if (data) setJugadores(data)
+  }
 
-  useEffect(() => { cargar(); }, []);
+  async function agregar() {
+    if (!nombre) return
+    await supabase.from('jugadores').insert([{ nombre, telefono, posicion }])
+    setNombre('')
+    setTelefono('')
+    setPosicion('')
+    cargar()
+  }
 
-  const publicar = async () => {
-    await supabase.from("partidos").insert([{ 
-      avenida: form.avenida, 
-      morocha: form.morocha, 
-      peron: form.avenida,
-      lugar: `${form.avenida} - ${form.morocha}`,
-      zona: "Tucuman", barrio: form.morocha,
-      fecha: form.fecha, hora: form.hora, 
-      falta: form.falta, whatsapp: form.whatsapp 
-    }]);
-    cargar();
-  };
-
-  const eliminar = async (id) => {
-    if(!confirm("¿Borrar este partido?")) return;
-    await supabase.from("partidos").delete().eq("id", id);
-    cargar();
-  };
+  async function eliminar(id) {
+    await supabase.from('jugadores').delete().eq('id', id)
+    cargar()
+  }
 
   return (
-    <div className="p-4 max-w-md mx-auto">
-      <h1 className="text-2xl font-bold">FUTBOL YA</h1>
-      
-      <div className="grid gap-2 mt-4 bg-gray-100 p-4 rounded">
-        <input placeholder="Av. Perón" value={form.avenida} onChange={e=>setForm({...form, avenida: e.target.value})} className="p-2 border rounded" />
-        <input placeholder="Ej: Cancha Morocha" value={form.morocha} onChange={e=>setForm({...form, morocha: e.target.value})} className="p-2 border rounded" />
-        <input type="date" value={form.fecha} onChange={e=>setForm({...form, fecha: e.target.value})} className="p-2 border rounded" />
-        <input type="time" value={form.hora} onChange={e=>setForm({...form, hora: e.target.value})} className="p-2 border rounded" />
-        <select value={form.falta} onChange={e=>setForm({...form, falta: e.target.value})} className="p-2 border rounded">
-          <option>Falta 1</option><option>Falta 2</option><option>Equipo completo</option>
-        </select>
-        <input value={form.whatsapp} onChange={e=>setForm({...form, whatsapp: e.target.value})} className="p-2 border rounded" />
-        <button onClick={publicar} className="bg-green-600 text-white p-3 rounded font-bold">PUBLICAR</button>
-      </div>
+    <div className="min-h-screen bg-slate-900 text-white p-4">
+      <div className="max-w-md mx-auto">
+        <h1 className="text-center text-2xl font-bold my-6 text-green-400">
+          Futbol Ya - Tucuman
+        </h1>
 
-      <div className="mt-6">
-        <h2 className="font-bold">Partidos ordenados por hora:</h2>
-        {partidos.map(p => (
-          <div key={p.id} className="border p-3 rounded mb-2">
-            <div className="flex justify-between">
-              <div><b>{p.fecha} {p.hora}</b> - {p.morocha || p.lugar}<br/>{p.falta}</div>
-              <button onClick={()=>eliminar(p.id)} className="bg-red-600 text-white px-3 py-1 rounded h-8">X</button>
+        <div className="bg-white/10 p-4 rounded-xl mb-6">
+          <input
+            className="w-full p-3 rounded-lg text-black mb-2"
+            placeholder="Nombre"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+          />
+          <input
+            className="w-full p-3 rounded-lg text-black mb-2"
+            placeholder="Whatsapp"
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value)}
+          />
+          <input
+            className="w-full p-3 rounded-lg text-black mb-2"
+            placeholder="Posicion"
+            value={posicion}
+            onChange={(e) => setPosicion(e.target.value)}
+          />
+          <button
+            className="w-full bg-green-500 p-3 rounded-lg font-bold"
+            onClick={agregar}
+          >
+            + Agregar jugador
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          {jugadores.map((j) => (
+            <div
+              key={j.id}
+              className="bg-white text-black p-4 rounded-xl flex justify-between items-center"
+            >
+              <div>
+                <p className="font-bold">{j.nombre}</p>
+                <p className="text-sm text-gray-600">
+                  {j.telefono} - {j.posicion}
+                </p>
+              </div>
+              <button
+                onClick={() => eliminar(j.id)}
+                className="bg-red-500 text-white w-8 h-8 rounded-full"
+              >
+                X
+              </button>
             </div>
-            <a href={`https://wa.me/549${p.whatsapp}`} target="_blank" className="bg-green-500 text-white px-3 py-1 rounded mt-2 inline-block">WhatsApp {p.whatsapp}</a>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
-  );
+  )
 }
+
+export default App;
