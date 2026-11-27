@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import { FaWhatsapp } from 'react-icons/fa'
 
 const supabaseUrl = 'https://hvufwmozkrgcvkkohwea.supabase.co'
 const supabaseKey = 'sb_publishable_C94a9y8xnmlgX8p7Sbd6Uw_2hCUXeR8'
@@ -57,12 +56,12 @@ export default function App() {
         
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
           <label>Cantidad:</label>
-          <button onClick={() => cambiarCantidad(-1)} style={{ backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '50%', width: '35px', height: '35px', cursor: 'pointer' }}>-</button>
+          <button onClick={() => cambiarCantidad(-1)} style={{ backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '50%', width: '35px', height: '35px', cursor: 'pointer', fontWeight: 'bold' }}>-</button>
           <input type="number" min="1" max="9" value={cantidad} onChange={handleCantidadInput} style={{ width: '60px', textAlign: 'center', padding: '8px', borderRadius: '8px', border: '1px solid #ccc' }} />
-          <button onClick={() => cambiarCantidad(1)} style={{ backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '50%', width: '35px', height: '35px', cursor: 'pointer' }}>+</button>
+          <button onClick={() => cambiarCantidad(1)} style={{ backgroundColor: '#0ea5e9', color: 'white', border: 'none', borderRadius: '50%', width: '35px', height: '35px', cursor: 'pointer', fontWeight: 'bold' }}>+</button>
         </div>
 
-        <button onClick={agregarJugador} style={{ width: '100%', backgroundColor: '#0ea5e9', color: 'white', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>AGREGAR</button>
+        <button onClick={agregarJugador} style={{ width: '100%', backgroundColor: '#0ea5e9', color: 'white', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>Agregar Jugador</button>
       </div>
 
       {jugadores.map(j => (
@@ -71,9 +70,8 @@ export default function App() {
             <strong>{j.nombre}</strong> - Faltan {j.cantidad}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
               <span>{j.telefono}</span>
-              {/* UNICO CAMBIO: ICONO CLICKEABLE */}
-              <a href={`https://wa.me/54${j.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ color: '#25D366', fontSize: '22px', display: 'flex' }}>
-                <FaWhatsapp />
+              <a href={`https://wa.me/54${j.telefono.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: '#25D366', width: '26px', height: '26px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', color: 'white', fontSize: '14px' }}>
+                W
               </a>
             </div>
           </div>
