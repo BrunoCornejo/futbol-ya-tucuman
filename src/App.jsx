@@ -74,11 +74,13 @@ function App() {
           <input name="fecha" type="date" value={form.fecha} onChange={handleChange} style={s} />
           <input name="hora" value={form.hora} onChange={handleChange} placeholder="Hora" style={s} />
           
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', borderRadius: '10px', border: '1px solid #bae6fd', background: 'white' }}>
-            <span style={{ flex: 1, fontSize: '14px' }}>Cantidad de jugadores:</span>
-            <button type="button" onClick={() => { let n = parseInt(form.cantidad) - 1; if (n < 1) n = 1; setForm({ ...form, cantidad: n.toString() }) }} style={{ width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: '#0ea5e9', color: 'white', fontWeight: 'bold', fontSize: '18px', cursor: 'pointer' }}>-</button>
-            <span style={{ width: '30px', textAlign: 'center', fontWeight: 'bold', fontSize: '18px', color: '#0369a1' }}>{form.cantidad}</span>
-            <button type="button" onClick={() => { let n = parseInt(form.cantidad) + 1; if (n > 9) n = 9; setForm({ ...form, cantidad: n.toString() }) }} style={{ width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: '#0ea5e9', color: 'white', fontWeight: 'bold', fontSize: '18px', cursor: 'pointer' }}>+</button>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', borderRadius: '10px', border: '1px solid #bae6fd', background: 'white' }}>
+            <span style={{ fontSize: '14px' }}>Faltan (1-9):</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <button type="button" onClick={() => { let n = parseInt(form.cantidad) - 1; if (n < 1) n = 1; setForm({ ...form, cantidad: n.toString() }) }} style={{ width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: '#0ea5e9', color: 'white', fontWeight: 'bold' }}>-</button>
+              <b style={{ width: '20px', textAlign: 'center', color: '#0369a1' }}>{form.cantidad}</b>
+              <button type="button" onClick={() => { let n = parseInt(form.cantidad) + 1; if (n > 9) n = 9; setForm({ ...form, cantidad: n.toString() }) }} style={{ width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: '#0ea5e9', color: 'white', fontWeight: 'bold' }}>+</button>
+            </div>
           </div>
 
           <button type="submit" style={{ padding: '14px', background: '#0ea5e9', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 'bold' }}>Buscar Jugador</button>
