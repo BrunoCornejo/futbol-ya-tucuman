@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
-// PONÉ ACÁ TU URL Y KEY REAL - LA MISMA QUE TE HIZO ANDAR ANTES
 const supabaseUrl = 'https://hvufwmozkrgcvkkohwea.supabase.co' 
 const supabaseKey = "sb_publishable_C94a9y8xnmlgX8p7Sbd6Uw_2hCUXeR8"
 const supabase = createClient(supabaseUrl, supabaseKey)
@@ -26,6 +25,13 @@ function App() {
       value = num.toString()
     }
     setForm({ ...form, [name]: value })
+  }
+
+  const cambiarCantidad = (delta) => {
+    let num = (parseInt(form.cantidad) || 1) + delta
+    if (num < 1) num = 1
+    if (num > 9) num = 9
+    setForm({ ...form, cantidad: num.toString() })
   }
 
   const agregar = async (e) => {
@@ -73,7 +79,14 @@ function App() {
           <input name="cancha" value={form.cancha} onChange={handleChange} placeholder="Cancha" style={s} />
           <input name="fecha" type="date" value={form.fecha} onChange={handleChange} style={s} />
           <input name="hora" value={form.hora} onChange={handleChange} placeholder="Hora" style={s} />
-          <input name="cantidad" type="number" min="1" max="9" value={form.cantidad} onChange={handleChange} style={s} />
+
+          <label style={{ fontSize: '14px', fontWeight: 'bold', color: '#0369a1', textAlign: 'center' }}>¿Cuántos jugadores necesitás? (1 a 9)</label>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
+            <button type="button" onClick={() => cambiarCantidad(-1)} style={{ width: '50px', height: '50px', borderRadius: '50%', border: 'none', background: '#0ea5e9', color: 'white', fontSize: '24px', fontWeight: 'bold' }}>-</button>
+            <input name="cantidad" type="number" min="1" max="9" value={form.cantidad} onChange={handleChange} style={{ ...s, width: '80px', height: '50px', fontSize: '24px', textAlign: 'center', fontWeight: 'bold' }} />
+            <button type="button" onClick={() => cambiarCantidad(1)} style={{ width: '50px', height: '50px', borderRadius: '50%', border: 'none', background: '#0ea5e9', color: 'white', fontSize: '24px', fontWeight: 'bold' }}>+</button>
+          </div>
+
           <button type="submit" style={{ padding: '14px', background: '#0ea5e9', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 'bold' }}>Buscar Jugador</button>
         </form>
 
