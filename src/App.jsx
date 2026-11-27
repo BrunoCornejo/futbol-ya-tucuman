@@ -1,90 +1,67 @@
 import { useState, useEffect } from 'react'
-import { supabase } from './lib/supabase'
+import { createClient } from '@supabase/supabase-js'
+
+// PEGA ACA TU URL Y TU KEY DE SUPABASE
+const supabaseUrl = 'https://TU_PROYECTO.supabase.co'
+const supabaseKey = 'TU_ANON_KEY_AQUI'
+const supabase = createClient(supabaseUrl, supabaseKey)
 
 function App() {
   const [jugadores, setJugadores] = useState([])
   const [nombre, setNombre] = useState('')
+  const [posicion, setPosicion] = useState('Delantero')
   const [telefono, setTelefono] = useState('')
-  const [posicion, setPosicion] = useState('')
+  const [cargando, setCargando] = useState(true)
 
-  useEffect(() => {
-    cargar()
-  }, [])
-
-  async function cargar() {
-    const { data } = await supabase
-      .from('jugadores')
-      .select('*')
-      .order('created_at', { ascending: false })
+  const cargarJugadores = async () => {
+    setCargando(true)
+    const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
     if (data) setJugadores(data)
+    setCargando(false)
   }
 
-  async function agregar() {
-    if (!nombre) return
-    await supabase.from('jugadores').insert([{ nombre, telefono, posicion }])
+  useEffect(() => { cargarJugadores() }, [])
+
+  const agregarJugador = async (e) => {
+    e.preventDefault()
+    if (!nombre.trim()) return
+    await supabase.from('jugadores').insert([{ nombre, posicion, telefono }])
     setNombre('')
     setTelefono('')
-    setPosicion('')
-    cargar()
+    cargarJugadores()
   }
 
-  async function eliminar(id) {
+  const eliminarJugador = async (id) => {
     await supabase.from('jugadores').delete().eq('id', id)
-    cargar()
+    cargarJugadores()
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white p-4">
-      <div className="max-w-md mx-auto">
-        <h1 className="text-center text-2xl font-bold my-6 text-green-400">
-          Futbol Ya - Tucuman
-        </h1>
+    <div className="min-h-screen bg-green-50 p-4">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-3xl font-bold text-center mb-6 text-green-700">Futbol Ya - Tucumán</h1>
 
-        <div className="bg-white/10 p-4 rounded-xl mb-6">
-          <input
-            className="w-full p-3 rounded-lg text-black mb-2"
-            placeholder="Nombre"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-          />
-          <input
-            className="w-full p-3 rounded-lg text-black mb-2"
-            placeholder="Whatsapp"
-            value={telefono}
-            onChange={(e) => setTelefono(e.target.value)}
-          />
-          <input
-            className="w-full p-3 rounded-lg text-black mb-2"
-            placeholder="Posicion"
-            value={posicion}
-            onChange={(e) => setPosicion(e.target.value)}
-          />
-          <button
-            className="w-full bg-green-500 p-3 rounded-lg font-bold"
-            onClick={agregar}
-          >
-            + Agregar jugador
-          </button>
-        </div>
+        <form onSubmit={agregarJugador} className="bg-white p-4 rounded-lg shadow mb-6">
+          <input type="text" placeholder="Nombre del jugador" value={nombre} onChange={(e) => setNombre(e.target.value)} className="w-full p-2 border rounded mb-2" />
+          <select value={posicion} onChange={(e) => setPosicion(e.target.value)} className="w-full p-2 border rounded mb-2">
+            <option>Delantero</option>
+            <option>Mediocampista</option>
+            <option>Defensa</option>
+            <option>Arquero</option>
+          </select>
+          <input type="text" placeholder="Teléfono (opcional)" value={telefono} onChange={(e) => setTelefono(e.target.value)} className="w-full p-2 border rounded mb-2" />
+          <button type="submit" className="w-full bg-green-600 text-white p-2 rounded font-bold">Agregar Jugador</button>
+        </form>
 
-        <div className="space-y-2">
-          {jugadores.map((j) => (
-            <div
-              key={j.id}
-              className="bg-white text-black p-4 rounded-xl flex justify-between items-center"
-            >
+        <div className="bg-white p-4 rounded-lg shadow">
+          <h2 className="font-bold mb-3">Jugadores ({jugadores.length})</h2>
+          {cargando ? <p>Cargando...</p> : jugadores.length === 0 ? <p>No hay jugadores todavía.</p> : jugadores.map((j) => (
+            <div key={j.id} className="flex justify-between items-center border-b py-2">
               <div>
                 <p className="font-bold">{j.nombre}</p>
-                <p className="text-sm text-gray-600">
-                  {j.telefono} - {j.posicion}
-                </p>
+                <p className="text-sm text-gray-500">{j.posicion} - {j.telefono}</p>
               </div>
-              <button
-                onClick={() => eliminar(j.id)}
-                className="bg-red-500 text-white w-8 h-8 rounded-full"
-              >
-                X
-              </button>
+              <button onClick={() => eliminarJugador(j.id)} className="bg-red-500 text-white px-3 py-1 rounded text-sm">Eliminar</button>
             </div>
           ))}
         </div>
@@ -93,4 +70,4 @@ function App() {
   )
 }
 
-export default App;
+export default App
