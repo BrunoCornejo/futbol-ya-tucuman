@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
-import InstallButton from "./components/InstallButton"
 
 const supabaseUrl = 'https://hvufwmozkrgcvkkohwea.supabase.co' 
 const supabaseKey = "sb_publishable_C94a9y8xnmlgX8p7Sbd6Uw_2hCUXeR8"
@@ -9,6 +8,24 @@ const supabase = createClient(supabaseUrl, supabaseKey)
 function App() {
   const [jugadores, setJugadores] = useState([])
   const [form, setForm] = useState({ posicion: 'Delantero', genero: 'Masculino', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1', descripcion: '' })
+  const [promptInstalar, setPromptInstalar] = useState(null)
+
+  // SOLO ESTO NUEVO PARA INSTALAR EN 1 CLIC
+  useEffect(() => {
+    const handler = (e) => { e.preventDefault(); setPromptInstalar(e) }
+    window.addEventListener('beforeinstallprompt', handler)
+    return () => window.removeEventListener('beforeinstallprompt', handler)
+  }, [])
+
+  const instalar = async () => {
+    if (promptInstalar) {
+      promptInstalar.prompt()
+      await promptInstalar.userChoice
+      setPromptInstalar(null)
+    } else {
+      alert('Ya podés instalarla: Menú de Chrome (3 puntitos) → Instalar app')
+    }
+  }
 
   const cargar = async () => {
     const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
@@ -72,7 +89,11 @@ function App() {
     <div style={{ minHeight: '100vh', background: '#e0f2fe', padding: '20px', fontFamily: 'system-ui' }}>
       <div style={{ maxWidth: '650px', margin: '0 auto' }}>
         <h1 style={{ textAlign: 'center', color: '#0369a1', fontWeight: '800' }}>Futbol Ya - Tucumán</h1>
-        <InstallButton />
+        
+        <button onClick={instalar} style={{ width: '100%', padding: '14px', background: '#22c55e', color: 'black', border: 'none', borderRadius: '12px', fontWeight: '900', marginTop: '10px', fontSize: '16px' }}>
+          📲 INSTALAR APP FUTBOLYA
+        </button>
+
         <form onSubmit={agregar} style={{ background: 'white', padding: '22px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '10px', border: '2px solid #bae6fd', marginTop: '20px' }}>
           <select name="posicion" value={form.posicion} onChange={handleChange} style={s}><option>Delantero</option><option>Mediocampista</option><option>Defensa</option><option>Arquero</option></select>
           <select name="genero" value={form.genero} onChange={handleChange} style={{ ...s, fontWeight: 'bold' }}><option>Masculino</option><option>Femenino</option><option>Mixto</option></select>
