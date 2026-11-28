@@ -10,9 +10,21 @@ function App() {
   const [form, setForm] = useState({ posicion: 'Delantero', genero: 'Masculino', telefono: '', direccion: '', cancha: '', fecha: '', hora: '', cantidad: '1', descripcion: '' })
   const [promptInstalar, setPromptInstalar] = useState(null)
 
-  // SOLO ESTO NUEVO PARA INSTALAR EN 1 CLIC
-  useEffect(() => {
-    const handler = (e) => { e.preventDefault(); setPromptInstalar(e) }
+  const cargar = async () => {
+    const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
+    if (data) setJugadores(data)
+  }
+
+  useEffect(() => { 
+    cargar() 
+    // PWA - registra el sw y escucha el evento de instalar
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(()=>{})
+    }
+    const handler = (e) => {
+      e.preventDefault()
+      setPromptInstalar(e)
+    }
     window.addEventListener('beforeinstallprompt', handler)
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [])
@@ -23,16 +35,9 @@ function App() {
       await promptInstalar.userChoice
       setPromptInstalar(null)
     } else {
-      alert('Ya podés instalarla: Menú de Chrome (3 puntitos) → Instalar app')
+      alert("Ya podés instalarla: Menú de Chrome (3 puntitos) → Instalar app")
     }
   }
-
-  const cargar = async () => {
-    const { data } = await supabase.from('jugadores').select('*').order('created_at', { ascending: false })
-    if (data) setJugadores(data)
-  }
-
-  useEffect(() => { cargar() }, [])
 
   const handleChange = (e) => {
     let { name, value } = e.target
@@ -90,11 +95,11 @@ function App() {
       <div style={{ maxWidth: '650px', margin: '0 auto' }}>
         <h1 style={{ textAlign: 'center', color: '#0369a1', fontWeight: '800' }}>Futbol Ya - Tucumán</h1>
         
-        <button onClick={instalar} style={{ width: '100%', padding: '14px', background: '#22c55e', color: 'black', border: 'none', borderRadius: '12px', fontWeight: '900', marginTop: '10px', fontSize: '16px' }}>
+        <button onClick={instalar} style={{ width: '100%', padding: '14px', background: '#15803d', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold', fontSize: '16px', marginTop: '10px', marginBottom: '10px' }}>
           📲 INSTALAR APP FUTBOLYA
         </button>
 
-        <form onSubmit={agregar} style={{ background: 'white', padding: '22px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '10px', border: '2px solid #bae6fd', marginTop: '20px' }}>
+        <form onSubmit={agregar} style={{ background: 'white', padding: '22px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '10px', border: '2px solid #bae6fd', marginTop: '10px' }}>
           <select name="posicion" value={form.posicion} onChange={handleChange} style={s}><option>Delantero</option><option>Mediocampista</option><option>Defensa</option><option>Arquero</option></select>
           <select name="genero" value={form.genero} onChange={handleChange} style={{ ...s, fontWeight: 'bold' }}><option>Masculino</option><option>Femenino</option><option>Mixto</option></select>
           <input name="telefono" value={form.telefono} onChange={handleChange} placeholder="Teléfono" style={s} />
