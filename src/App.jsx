@@ -156,9 +156,8 @@ function App() {
           <p style={{ margin: 0, fontSize: '11px', color: '#94a3b8', letterSpacing: '2px' }}>PUBLICIDAD</p>
           <p style={{ margin: '8px 0 4px', fontWeight: '800', color: '#0369a1', fontSize: '16px' }}>¿Tu negocio acá?</p>
           <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>Canchas, deportes, bebidas. Anunciá en Futbol Ya Tucumán</p>
-          <a href="https://wa.me/543815555555" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '10px', padding: '10px 18px', background: '#0ea5e9', color: 'white', borderRadius: '10px', fontWeight: 'bold', textDecoration: 'none', fontSize: '14px' }}>
-            Quiero anunciar 📱
-          </a>
+          <a href="https://wa.me/5493816298421?text=Hola!%20Vi%20el%20banner%20en%20FutbolYa%20y%20quiero%20anunciar%20mi%20negocio%20en%20la%20web" target="_blank" rel="noopener noreferrer" style={{display: 'inline-block', marginTop: '10px', background: '#0369a1', color: 'white', padding: '8px 16px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', textDecoration: 'none'}}>Quiero anunciar</a>
+          
         </div>
 
       </div>
