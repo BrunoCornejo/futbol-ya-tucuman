@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import InstallButton from "./components/InstallButton"
 
 const supabaseUrl = 'https://hvufwmozkrgcvkkohwea.supabase.co' 
 const supabaseKey = "sb_publishable_C94a9y8xnmlgX8p7Sbd6Uw_2hCUXeR8"
@@ -71,6 +72,7 @@ function App() {
     <div style={{ minHeight: '100vh', background: '#e0f2fe', padding: '20px', fontFamily: 'system-ui' }}>
       <div style={{ maxWidth: '650px', margin: '0 auto' }}>
         <h1 style={{ textAlign: 'center', color: '#0369a1', fontWeight: '800' }}>Futbol Ya - Tucumán</h1>
+        <InstallButton />
         <form onSubmit={agregar} style={{ background: 'white', padding: '22px', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '10px', border: '2px solid #bae6fd', marginTop: '20px' }}>
           <select name="posicion" value={form.posicion} onChange={handleChange} style={s}><option>Delantero</option><option>Mediocampista</option><option>Defensa</option><option>Arquero</option></select>
           <select name="genero" value={form.genero} onChange={handleChange} style={{ ...s, fontWeight: 'bold' }}><option>Masculino</option><option>Femenino</option><option>Mixto</option></select>
