@@ -150,6 +150,17 @@ function App() {
             )
           })}
         </div>
+
+        {/* BANNER PUBLICIDAD - NO ROMPE NADA */}
+        <div style={{ marginTop: '20px', padding: '16px', background: 'white', textAlign: 'center', borderRadius: '16px', border: '2px dashed #bae6fd' }}>
+          <p style={{ margin: 0, fontSize: '11px', color: '#94a3b8', letterSpacing: '2px' }}>PUBLICIDAD</p>
+          <p style={{ margin: '8px 0 4px', fontWeight: '800', color: '#0369a1', fontSize: '16px' }}>¿Tu negocio acá?</p>
+          <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>Canchas, deportes, bebidas. Anunciá en Futbol Ya Tucumán</p>
+          <a href="https://wa.me/543815555555" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '10px', padding: '10px 18px', background: '#0ea5e9', color: 'white', borderRadius: '10px', fontWeight: 'bold', textDecoration: 'none', fontSize: '14px' }}>
+            Quiero anunciar 📱
+          </a>
+        </div>
+
       </div>
     </div>
   )
